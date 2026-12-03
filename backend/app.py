@@ -810,7 +810,7 @@ Strataform Clinic Team
                         </td>
                         <td align="right" valign="middle">
                           <span style="display: inline-block; background-color: rgba(249, 115, 22, 0.16); color: #fdba74; border: 1px solid rgba(251, 146, 60, 0.35); padding: 6px 12px; border-radius: 99px; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase;">
-                            ● Security OTP
+                            Account Code
                           </span>
                         </td>
                       </tr>
@@ -822,10 +822,10 @@ Strataform Clinic Team
                 <tr>
                   <td style="padding: 34px 32px 24px 32px;">
                     <h1 style="margin: 0 0 10px 0; font-size: 22px; font-weight: 800; color: #0f172a;">
-                      Verify Your Password Reset
+                      Your Verification Code
                     </h1>
                     <p style="margin: 0 0 24px 0; font-size: 14.5px; line-height: 1.65; color: #475569;">
-                      Hello, we received a request to reset the password for your <strong>Strataform Care Team</strong> portal account. Enter the 6-digit verification code below to continue.
+                      Hello, here is the 6-digit code for your <strong>Strataform Care Team</strong> account. Please enter this code on the reset page to continue.
                     </p>
 
                     <!-- OTP Vault Box -->
@@ -833,7 +833,7 @@ Strataform Clinic Team
                       <tr>
                         <td align="center" style="padding: 24px 16px;">
                           <div style="font-size: 11px; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase; color: #9a3412; margin-bottom: 16px;">
-                            One-Time Verification Code
+                            6-Digit Verification Code
                           </div>
                           <table role="presentation" cellspacing="0" cellpadding="0" align="center">
                             <tr>
@@ -842,7 +842,7 @@ Strataform Clinic Team
                           </table>
                           <div style="margin-top: 16px;">
                             <span style="display: inline-block; background-color: #ffffff; color: #c2410c; border: 1px solid #fed7aa; padding: 5px 14px; border-radius: 99px; font-size: 12px; font-weight: 700;">
-                              ⏱ Expires in 10 minutes &bull; Single-use only
+                              Valid for 10 minutes &bull; Single-use code
                             </span>
                           </div>
                         </td>
@@ -853,7 +853,7 @@ Strataform Clinic Team
                     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f8fafc; border-left: 4px solid #f97316; border-radius: 8px;">
                       <tr>
                         <td style="padding: 14px 16px; font-size: 13px; line-height: 1.55; color: #475569;">
-                          <strong style="color: #0f172a;">🔒 Security Tip:</strong> Never share this code with anyone. Strataform Care Team will never ask for your OTP over phone or chat. If you didn&apos;t request this reset, you can safely ignore this email.
+                          If you did not request this code, you can safely ignore this message and your account will remain unchanged.
                         </td>
                       </tr>
                     </table>
@@ -867,8 +867,7 @@ Strataform Clinic Team
                       Strataform Care Team
                     </div>
                     <div style="font-size: 12px; color: #64748b; line-height: 1.5;">
-                      12/32 Nethaji Street, Kodambakkam, 600 024 &bull; Phone: 044 2454 2454<br>
-                      Automated clinical security dispatch — please do not reply directly.
+                      12/32 Nethaji Street, Kodambakkam, 600 024 &bull; Phone: 044 2454 2454
                     </div>
                   </td>
                 </tr>
@@ -889,7 +888,7 @@ Strataform Clinic Team
 
     if has_gmail_creds:
         msg = MIMEMultipart("alternative")
-        msg["Subject"] = "Strataform Password Reset OTP"
+        msg["Subject"] = "Your Strataform verification code"
         msg["From"] = f"Strataform Care Team <{email_user}>"
         msg["To"] = to_email
         msg.attach(MIMEText(text, "plain"))
@@ -910,7 +909,7 @@ Strataform Clinic Team
             payload = {
                 "to": to_email,
                 "name": "Strataform Care Team",
-                "subject": "Strataform Care Team — Your 6-Digit Verification OTP",
+                "subject": "Your Strataform verification code",
                 "text": text,
                 "html": html
             }
@@ -932,7 +931,7 @@ Strataform Clinic Team
         data = {
             "from": f"Strataform Care Team <{sender_email}>",
             "to": [to_email],
-            "subject": "Strataform Password Reset OTP",
+            "subject": "Your Strataform verification code",
             "html": html
         }
 
