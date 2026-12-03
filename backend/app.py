@@ -706,51 +706,49 @@ def forgot_password():
         email = request.form.get("email", "").strip()
         if not email:
             return render_template("forgot_password.html", error="Email is required.")
-            
-        token = generate_and_save_reset_token(email)
-        if token:
-            reset_link = url_for("reset_password", token=token, _external=True)
+
+        otp_code = generate_and_save_reset_otp(email)
+        if otp_code:
             import threading
-            threading.Thread(target=send_reset_email, args=(email, reset_link), daemon=True).start()
-            return render_template("forgot_password.html", success="A reset link has been successfully sent to your email.")
+            threading.Thread(target=send_reset_email, args=(email, otp_code), daemon=True).start()
+            return redirect(url_for("reset_password", email=email, sent="1"))
         else:
             return render_template("forgot_password.html", error="Email address not registered in our clinical system.")
-            
+
     return render_template("forgot_password.html")
 
 @app.route("/reset_password", methods=["GET", "POST"])
 def reset_password():
-    token = request.args.get("token") or request.form.get("token")
-    if not token:
-        return redirect(url_for("login"))
-        
-    from datetime import datetime
-    conn = get_db()
-    user = conn.execute("SELECT id, reset_token_expiry FROM users WHERE reset_token = ?", (token,)).fetchone()
-    conn.close()
-    
-    if not user or user["reset_token_expiry"] < datetime.now().isoformat():
-        return render_template("reset_password.html", error="The reset link is invalid or has expired.", show_form=False)
-        
+    email = (request.args.get("email") or request.form.get("email") or "").strip()
+    sent = request.args.get("sent") == "1"
+    success_banner = "A 6-digit OTP has been sent to your email. It expires in 10 minutes." if sent else None
+
     if request.method == "POST":
+        otp = (request.form.get("otp") or "").strip()
         password = request.form.get("password")
         confirm_password = request.form.get("confirm_password")
-        
+
+        if not email:
+            return render_template("reset_password.html", email=email, error="Email address is required.", show_form=True)
+
+        if not otp or not otp.isdigit() or len(otp) != 6:
+            return render_template("reset_password.html", email=email, error="Please enter a valid 6-digit numeric OTP.", show_form=True)
+
         if not password or len(password) < 6:
-            return render_template("reset_password.html", token=token, error="Password must be at least 6 characters.", show_form=True)
-            
+            return render_template("reset_password.html", email=email, error="Password must be at least 6 characters.", show_form=True)
+
         if password != confirm_password:
-            return render_template("reset_password.html", token=token, error="Passwords do not match.", show_form=True)
-            
-        success, msg = reset_user_password_by_token(token, password)
+            return render_template("reset_password.html", email=email, error="Passwords do not match.", show_form=True)
+
+        success, msg = reset_user_password_by_otp(email, otp, password)
         if success:
             return render_template("reset_password.html", success=msg, show_form=False)
         else:
-            return render_template("reset_password.html", token=token, error=msg, show_form=True)
-            
-    return render_template("reset_password.html", token=token, show_form=True)
+            return render_template("reset_password.html", email=email, error=msg, show_form=True)
 
-def send_reset_email(to_email, reset_link):
+    return render_template("reset_password.html", email=email, success=success_banner, show_form=True)
+
+def send_reset_email(to_email, otp_code):
     import json
     import smtplib
     import urllib.request
@@ -760,15 +758,17 @@ def send_reset_email(to_email, reset_link):
 
     email_user = (os.environ.get("EMAIL_USER") or "").strip()
     email_app_password = (os.environ.get("EMAIL_APP_PASSWORD") or "").strip()
+    gmail_webhook_url = (os.environ.get("GMAIL_WEBHOOK_URL") or "").strip()
     resend_api_key = (os.environ.get("RESEND_API_KEY") or "").strip()
 
     text = f"""Hello,
 
 You requested a password reset for your Strataform Clinical Labs account.
-Please click the link below to reset your password. This link is valid for 1 hour.
+Your 6-digit verification OTP is:
 
-{reset_link}
+{otp_code}
 
+This OTP is valid for 10 minutes. Enter it on the Reset Password page to set a new password.
 If you did not request this, please ignore this email.
 
 Best regards,
@@ -781,12 +781,10 @@ Strataform Clinic Team
         <h2 style="color: #ea580c; border-bottom: 2px solid #ea580c; padding-bottom: 10px; font-family: 'Outfit', sans-serif;">Strataform Vitals Portal</h2>
         <p>Hello,</p>
         <p>You requested a password reset for your Strataform Clinical Labs account.</p>
-        <p>Please click the button below to choose a new password. This reset link is valid for 1 hour.</p>
+        <p>Use the 6-digit numeric OTP below to verify your identity and set a new password. This OTP is valid for <strong>10 minutes</strong>.</p>
         <div style="margin: 25px 0; text-align: center;">
-          <a href="{reset_link}" style="background: linear-gradient(135deg, #f97316, #ea580c); color: white; text-decoration: none; padding: 12px 30px; border-radius: 99px; font-weight: bold; display: inline-block; box-shadow: 0 4px 15px rgba(249, 115, 22, 0.2);">Reset Password</a>
+          <span style="display: inline-block; background-color: #fff7ed; color: #ea580c; border: 2px dashed #fb923c; padding: 14px 32px; border-radius: 12px; font-family: monospace; font-size: 32px; font-weight: 800; letter-spacing: 8px;">{otp_code}</span>
         </div>
-        <p>Or copy and paste this link in your browser:</p>
-        <p style="background-color: #f8fafc; padding: 10px; border-radius: 5px; font-family: monospace; font-size: 13px; word-break: break-all;"><a href="{reset_link}">{reset_link}</a></p>
         <p>If you did not request this, please ignore this email and your password will remain unchanged.</p>
         <br>
         <p style="border-top: 1px solid #eeeeee; padding-top: 15px; font-size: 12px; color: #666666;">
@@ -806,7 +804,7 @@ Strataform Clinic Team
 
     if has_gmail_creds:
         msg = MIMEMultipart("alternative")
-        msg["Subject"] = "Strataform Password Reset Request"
+        msg["Subject"] = "Strataform Password Reset OTP"
         msg["From"] = f"Strataform Care Team <{email_user}>"
         msg["To"] = to_email
         msg.attach(MIMEText(text, "plain"))
@@ -817,17 +815,38 @@ Strataform Clinic Team
                 server.starttls()
                 server.login(email_user, email_app_password)
                 server.sendmail(email_user, to_email, msg.as_string())
-            print(f"Reset email successfully sent to {to_email}")
+            print(f"OTP email successfully sent to {to_email}")
             return True
         except Exception as e:
-            print(f"Failed to send email via Gmail SMTP ({type(e).__name__}).")
+            print(f"Failed to send OTP email via Gmail SMTP ({type(e).__name__}).")
+
+    if gmail_webhook_url:
+        try:
+            payload = {
+                "to": to_email,
+                "subject": "Strataform Password Reset OTP",
+                "text": text,
+                "html": html
+            }
+            req = urllib.request.Request(
+                gmail_webhook_url,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST"
+            )
+            with urllib.request.urlopen(req, timeout=10.0) as response:
+                response.read()
+                print(f"OTP email successfully sent via webhook to {to_email}")
+                return True
+        except Exception as e:
+            print(f"Failed to send OTP email via webhook ({type(e).__name__}).")
 
     if resend_api_key:
         sender_email = "onboarding@resend.dev"
         data = {
             "from": f"Strataform Care Team <{sender_email}>",
             "to": [to_email],
-            "subject": "Strataform Password Reset Request",
+            "subject": "Strataform Password Reset OTP",
             "html": html
         }
 
@@ -847,64 +866,64 @@ Strataform Clinic Team
             )
             with urllib.request.urlopen(req, timeout=10.0) as response:
                 response.read()
-                print(f"Reset email successfully sent via Resend to {to_email}")
+                print(f"OTP email successfully sent via Resend to {to_email}")
                 return True
         except urllib.error.HTTPError as e:
-            print(f"Failed to send email via Resend (HTTP Error {e.code}).")
+            print(f"Failed to send OTP email via Resend (HTTP Error {e.code}).")
             return False
         except Exception as e:
-            print(f"Failed to send email via Resend ({type(e).__name__}).")
+            print(f"Failed to send OTP email via Resend ({type(e).__name__}).")
             return False
 
-    print("Failed to send email: Email credentials are not configured.")
+    print("Failed to send OTP email: Email credentials are not configured.")
     return False
 
-def generate_and_save_reset_token(email):
+def generate_and_save_reset_otp(email):
     import secrets
     from datetime import datetime, timedelta
-    
-    token = secrets.token_urlsafe(32)
-    expiry = (datetime.now() + timedelta(hours=1)).isoformat()
-    
+
+    otp_code = f"{secrets.randbelow(900000) + 100000}"
+    expiry = (datetime.now() + timedelta(minutes=10)).isoformat()
+
     conn = get_db()
     try:
         user = conn.execute("SELECT id FROM users WHERE LOWER(email) = ?", (email.lower().strip(),)).fetchone()
         if not user:
             return None
-        
+
         conn.execute(
             "UPDATE users SET reset_token = ?, reset_token_expiry = ? WHERE id = ?",
-            (token, expiry, user["id"])
+            (otp_code, expiry, user["id"])
         )
         conn.commit()
-        return token
+        return otp_code
     except Exception as e:
-        print("Error saving reset token:", e)
+        print(f"Error saving reset OTP ({type(e).__name__}).")
         return None
     finally:
         conn.close()
 
-def reset_user_password_by_token(token, new_password):
+def reset_user_password_by_otp(email, otp, new_password):
     from datetime import datetime
     from werkzeug.security import generate_password_hash
-    
+
     password_hash = generate_password_hash(new_password)
     now_str = datetime.now().isoformat()
-    
+
     conn = get_db()
     try:
         user = conn.execute(
-            "SELECT id, reset_token_expiry FROM users WHERE reset_token = ?", 
-            (token,)
+            "SELECT id, reset_token, reset_token_expiry FROM users WHERE LOWER(email) = ?",
+            (email.lower().strip(),)
         ).fetchone()
-        
-        if not user:
-            return False, "Invalid or expired reset token."
-            
+
+        if not user or not user["reset_token"] or user["reset_token"] != otp:
+            return False, "Invalid or expired OTP."
+
         expiry_str = user["reset_token_expiry"]
-        if expiry_str < now_str:
-            return False, "The reset link has expired. Please request a new one."
-            
+        if not expiry_str or expiry_str < now_str:
+            return False, "The OTP has expired. Please request a new one."
+
         conn.execute(
             "UPDATE users SET password_hash = ?, reset_token = NULL, reset_token_expiry = NULL WHERE id = ?",
             (password_hash, user["id"])
@@ -912,7 +931,7 @@ def reset_user_password_by_token(token, new_password):
         conn.commit()
         return True, "Your password has been successfully reset."
     except Exception as e:
-        print("Error resetting password:", e)
+        print(f"Error resetting password ({type(e).__name__}).")
         return False, "Database error resetting password."
     finally:
         conn.close()
