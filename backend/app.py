@@ -776,21 +776,81 @@ Strataform Clinic Team
 """
 
     html = f"""
+    <!DOCTYPE html>
     <html>
-      <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333333; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eeeeee; border-radius: 10px;">
-        <h2 style="color: #ea580c; border-bottom: 2px solid #ea580c; padding-bottom: 10px; font-family: 'Outfit', sans-serif;">Strataform Vitals Portal</h2>
-        <p>Hello,</p>
-        <p>You requested a password reset for your Strataform Clinical Labs account.</p>
-        <p>Use the 6-digit numeric OTP below to verify your identity and set a new password. This OTP is valid for <strong>10 minutes</strong>.</p>
-        <div style="margin: 25px 0; text-align: center;">
-          <span style="display: inline-block; background-color: #fff7ed; color: #ea580c; border: 2px dashed #fb923c; padding: 14px 32px; border-radius: 12px; font-family: monospace; font-size: 32px; font-weight: 800; letter-spacing: 8px;">{otp_code}</span>
-        </div>
-        <p>If you did not request this, please ignore this email and your password will remain unchanged.</p>
-        <br>
-        <p style="border-top: 1px solid #eeeeee; padding-top: 15px; font-size: 12px; color: #666666;">
-          Strataform Clinical Labs — Vitals & Anomaly Diagnostics<br>
-          12/32 Nethaji Street, Kodambakkam, 600 024 | Phone: 044 2454 2454
-        </p>
+      <body style="margin: 0; padding: 0; background-color: #f1f5f9; font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f1f5f9; padding: 32px 16px;">
+          <tr>
+            <td align="center">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 560px; background-color: #ffffff; border-radius: 20px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);">
+                <!-- Header Banner -->
+                <tr>
+                  <td style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #7c2d12 100%); padding: 28px 32px; text-align: left;">
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                      <tr>
+                        <td>
+                          <span style="display: inline-block; background: linear-gradient(135deg, #f97316, #ea580c); color: #ffffff; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 5px 12px; border-radius: 99px;">Clinical Security</span>
+                          <h1 style="margin: 12px 0 4px 0; font-size: 22px; font-weight: 800; color: #ffffff; letter-spacing: -0.3px;">Strataform Clinical Labs</h1>
+                          <p style="margin: 0; font-size: 13px; color: #cbd5e1;">Vitals &amp; Cardiac Anomaly Diagnostics</p>
+                        </td>
+                        <td align="right" valign="top">
+                          <div style="width: 44px; height: 44px; border-radius: 12px; background-color: rgba(249, 115, 22, 0.18); border: 1px solid rgba(251, 146, 60, 0.45); text-align: center; line-height: 44px; font-size: 22px;">🩺</div>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+                <!-- Accent Strip -->
+                <tr>
+                  <td style="height: 4px; background: linear-gradient(90deg, #f97316, #fb923c, #38bdf8);"></td>
+                </tr>
+
+                <!-- Body Content -->
+                <tr>
+                  <td style="padding: 32px 32px 24px 32px;">
+                    <h2 style="margin: 0 0 10px 0; font-size: 20px; font-weight: 700; color: #0f172a;">Password Reset Verification</h2>
+                    <p style="margin: 0 0 22px 0; font-size: 14.5px; line-height: 1.6; color: #475569;">
+                      We received a request to reset the password for your Strataform account. Enter the 6-digit verification code below on the reset screen to continue.
+                    </p>
+
+                    <!-- OTP Highlight Box -->
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #fff7ed; border: 1.5px solid #fdba74; border-radius: 16px; margin-bottom: 22px;">
+                      <tr>
+                        <td align="center" style="padding: 22px 16px;">
+                          <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.8px; color: #c2410c; margin-bottom: 10px;">One-Time Verification Code</div>
+                          <div style="font-family: 'Courier New', Consolas, monospace; font-size: 36px; font-weight: 800; letter-spacing: 10px; color: #ea580c; padding-left: 10px;">{otp_code}</div>
+                          <div style="margin-top: 12px;">
+                            <span style="display: inline-block; background-color: #ffedd5; color: #9a3412; font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 99px;">⏱ Expires in 10 minutes</span>
+                          </div>
+                        </td>
+                      </tr>
+                    </table>
+
+                    <!-- Security Notice -->
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f8fafc; border-left: 4px solid #0284c7; border-radius: 8px; margin-bottom: 8px;">
+                      <tr>
+                        <td style="padding: 12px 14px; font-size: 12.5px; line-height: 1.5; color: #475569;">
+                          <strong style="color: #0f172a;">Security Notice:</strong> Never share this code with anyone. Strataform Care Team will never call or message you asking for your OTP. If you didn't request this reset, you can safely ignore this email.
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+                <!-- Footer -->
+                <tr>
+                  <td style="background-color: #f8fafc; padding: 18px 32px; border-top: 1px solid #e2e8f0; text-align: center;">
+                    <p style="margin: 0 0 4px 0; font-size: 12.5px; font-weight: 700; color: #334155;">Strataform Care Team</p>
+                    <p style="margin: 0; font-size: 11.5px; color: #64748b;">
+                      12/32 Nethaji Street, Kodambakkam, 600 024 &bull; Phone: 044 2454 2454
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
       </body>
     </html>
     """
@@ -825,6 +885,7 @@ Strataform Clinic Team
             payload = {
                 "to": to_email,
                 "subject": "Strataform Password Reset OTP",
+                "fromName": "Strataform Care Team",
                 "text": text,
                 "html": html
             }
