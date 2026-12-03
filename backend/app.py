@@ -775,63 +775,85 @@ Best regards,
 Strataform Clinic Team
 """
 
+    otp_digits_html = "".join(
+        f'<td style="padding: 0 4px;">'
+        f'<div style="width: 44px; height: 54px; line-height: 54px; background-color: #ffffff; border: 2px solid #fdba74; border-radius: 12px; font-family: \'Courier New\', Courier, monospace; font-size: 28px; font-weight: 800; color: #c2410c; text-align: center; box-shadow: 0 4px 10px rgba(234, 88, 12, 0.10);">{digit}</div>'
+        f'</td>'
+        for digit in str(otp_code)
+    )
+
     html = f"""
     <!DOCTYPE html>
     <html>
-      <body style="margin: 0; padding: 0; background-color: #f1f5f9; font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a;">
+      <body style="margin: 0; padding: 0; background-color: #f1f5f9; font-family: 'Segoe UI', Arial, Helvetica, sans-serif; color: #0f172a;">
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f1f5f9; padding: 32px 16px;">
           <tr>
             <td align="center">
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 560px; background-color: #ffffff; border-radius: 20px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);">
-                <!-- Header Banner -->
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 580px; background-color: #ffffff; border-radius: 20px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);">
+                <!-- Top Accent Strip -->
                 <tr>
-                  <td style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #7c2d12 100%); padding: 28px 32px; text-align: left;">
+                  <td style="height: 5px; background: linear-gradient(90deg, #f97316, #ea580c, #fb923c);"></td>
+                </tr>
+
+                <!-- Clinical Dark Header -->
+                <tr>
+                  <td style="background-color: #0f172a; padding: 28px 32px;">
                     <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                       <tr>
                         <td>
-                          <span style="display: inline-block; background: linear-gradient(135deg, #f97316, #ea580c); color: #ffffff; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; padding: 5px 12px; border-radius: 99px;">Clinical Security</span>
-                          <h1 style="margin: 12px 0 4px 0; font-size: 22px; font-weight: 800; color: #ffffff; letter-spacing: -0.3px;">Strataform Clinical Labs</h1>
-                          <p style="margin: 0; font-size: 13px; color: #cbd5e1;">Vitals &amp; Cardiac Anomaly Diagnostics</p>
+                          <div style="font-size: 11px; font-weight: 700; letter-spacing: 2.2px; text-transform: uppercase; color: #fb923c; margin-bottom: 6px;">
+                            STRATAFORM CLINICAL LABS
+                          </div>
+                          <div style="font-size: 22px; font-weight: 800; color: #ffffff; letter-spacing: -0.3px;">
+                            Vitals &amp; Anomaly Diagnostics
+                          </div>
                         </td>
-                        <td align="right" valign="top">
-                          <div style="width: 44px; height: 44px; border-radius: 12px; background-color: rgba(249, 115, 22, 0.18); border: 1px solid rgba(251, 146, 60, 0.45); text-align: center; line-height: 44px; font-size: 22px;">🩺</div>
+                        <td align="right" valign="middle">
+                          <span style="display: inline-block; background-color: rgba(249, 115, 22, 0.16); color: #fdba74; border: 1px solid rgba(251, 146, 60, 0.35); padding: 6px 12px; border-radius: 99px; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase;">
+                            ● Security OTP
+                          </span>
                         </td>
                       </tr>
                     </table>
                   </td>
                 </tr>
 
-                <!-- Accent Strip -->
+                <!-- Main Body -->
                 <tr>
-                  <td style="height: 4px; background: linear-gradient(90deg, #f97316, #fb923c, #38bdf8);"></td>
-                </tr>
-
-                <!-- Body Content -->
-                <tr>
-                  <td style="padding: 32px 32px 24px 32px;">
-                    <h2 style="margin: 0 0 10px 0; font-size: 20px; font-weight: 700; color: #0f172a;">Password Reset Verification</h2>
-                    <p style="margin: 0 0 22px 0; font-size: 14.5px; line-height: 1.6; color: #475569;">
-                      We received a request to reset the password for your Strataform account. Enter the 6-digit verification code below on the reset screen to continue.
+                  <td style="padding: 34px 32px 24px 32px;">
+                    <h1 style="margin: 0 0 10px 0; font-size: 22px; font-weight: 800; color: #0f172a;">
+                      Verify Your Password Reset
+                    </h1>
+                    <p style="margin: 0 0 24px 0; font-size: 14.5px; line-height: 1.65; color: #475569;">
+                      Hello, we received a request to reset the password for your <strong>Strataform Care Team</strong> portal account. Enter the 6-digit verification code below to continue.
                     </p>
 
-                    <!-- OTP Highlight Box -->
-                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #fff7ed; border: 1.5px solid #fdba74; border-radius: 16px; margin-bottom: 22px;">
+                    <!-- OTP Vault Box -->
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #fff7ed; border: 1px solid #fed7aa; border-radius: 16px; margin-bottom: 24px;">
                       <tr>
-                        <td align="center" style="padding: 22px 16px;">
-                          <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.8px; color: #c2410c; margin-bottom: 10px;">One-Time Verification Code</div>
-                          <div style="font-family: 'Courier New', Consolas, monospace; font-size: 36px; font-weight: 800; letter-spacing: 10px; color: #ea580c; padding-left: 10px;">{otp_code}</div>
-                          <div style="margin-top: 12px;">
-                            <span style="display: inline-block; background-color: #ffedd5; color: #9a3412; font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 99px;">⏱ Expires in 10 minutes</span>
+                        <td align="center" style="padding: 24px 16px;">
+                          <div style="font-size: 11px; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase; color: #9a3412; margin-bottom: 16px;">
+                            One-Time Verification Code
+                          </div>
+                          <table role="presentation" cellspacing="0" cellpadding="0" align="center">
+                            <tr>
+                              {otp_digits_html}
+                            </tr>
+                          </table>
+                          <div style="margin-top: 16px;">
+                            <span style="display: inline-block; background-color: #ffffff; color: #c2410c; border: 1px solid #fed7aa; padding: 5px 14px; border-radius: 99px; font-size: 12px; font-weight: 700;">
+                              ⏱ Expires in 10 minutes &bull; Single-use only
+                            </span>
                           </div>
                         </td>
                       </tr>
                     </table>
 
                     <!-- Security Notice -->
-                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f8fafc; border-left: 4px solid #0284c7; border-radius: 8px; margin-bottom: 8px;">
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f8fafc; border-left: 4px solid #f97316; border-radius: 8px;">
                       <tr>
-                        <td style="padding: 12px 14px; font-size: 12.5px; line-height: 1.5; color: #475569;">
-                          <strong style="color: #0f172a;">Security Notice:</strong> Never share this code with anyone. Strataform Care Team will never call or message you asking for your OTP. If you didn't request this reset, you can safely ignore this email.
+                        <td style="padding: 14px 16px; font-size: 13px; line-height: 1.55; color: #475569;">
+                          <strong style="color: #0f172a;">🔒 Security Tip:</strong> Never share this code with anyone. Strataform Care Team will never ask for your OTP over phone or chat. If you didn&apos;t request this reset, you can safely ignore this email.
                         </td>
                       </tr>
                     </table>
@@ -840,11 +862,14 @@ Strataform Clinic Team
 
                 <!-- Footer -->
                 <tr>
-                  <td style="background-color: #f8fafc; padding: 18px 32px; border-top: 1px solid #e2e8f0; text-align: center;">
-                    <p style="margin: 0 0 4px 0; font-size: 12.5px; font-weight: 700; color: #334155;">Strataform Care Team</p>
-                    <p style="margin: 0; font-size: 11.5px; color: #64748b;">
-                      12/32 Nethaji Street, Kodambakkam, 600 024 &bull; Phone: 044 2454 2454
-                    </p>
+                  <td style="background-color: #f8fafc; border-top: 1px solid #e2e8f0; padding: 20px 32px; text-align: center;">
+                    <div style="font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 4px;">
+                      Strataform Care Team
+                    </div>
+                    <div style="font-size: 12px; color: #64748b; line-height: 1.5;">
+                      12/32 Nethaji Street, Kodambakkam, 600 024 &bull; Phone: 044 2454 2454<br>
+                      Automated clinical security dispatch — please do not reply directly.
+                    </div>
                   </td>
                 </tr>
               </table>
@@ -884,8 +909,8 @@ Strataform Clinic Team
         try:
             payload = {
                 "to": to_email,
-                "subject": "Strataform Password Reset OTP",
-                "fromName": "Strataform Care Team",
+                "name": "Strataform Care Team",
+                "subject": "Strataform Care Team — Your 6-Digit Verification OTP",
                 "text": text,
                 "html": html
             }
