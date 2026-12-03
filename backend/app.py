@@ -4,6 +4,10 @@ Flask main application for Strataform Clinical Analytics Suite.
 """
 
 import os
+from dotenv import load_dotenv
+
+load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
+
 import uuid
 import tempfile
 import pandas as pd
@@ -748,16 +752,29 @@ def reset_password():
 
 def send_reset_email(to_email, reset_link):
     import json
+    import smtplib
     import urllib.request
     import urllib.error
+    from email.mime.text import MIMEText
+    from email.mime.multipart import MIMEMultipart
 
-    resend_api_key = os.environ.get("RESEND_API_KEY")
-    if not resend_api_key:
-        print("Failed to send email: RESEND_API_KEY environment variable is not configured.")
-        return False
-        
-    sender_email = "onboarding@resend.dev"
-    
+    email_user = (os.environ.get("EMAIL_USER") or "").strip()
+    email_app_password = (os.environ.get("EMAIL_APP_PASSWORD") or "").strip()
+    resend_api_key = (os.environ.get("RESEND_API_KEY") or "").strip()
+
+    text = f"""Hello,
+
+You requested a password reset for your Strataform Clinical Labs account.
+Please click the link below to reset your password. This link is valid for 1 hour.
+
+{reset_link}
+
+If you did not request this, please ignore this email.
+
+Best regards,
+Strataform Clinic Team
+"""
+
     html = f"""
     <html>
       <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333333; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eeeeee; border-radius: 10px;">
@@ -780,37 +797,67 @@ def send_reset_email(to_email, reset_link):
     </html>
     """
 
-    data = {
-        "from": f"Strataform Care Team <{sender_email}>",
-        "to": [to_email],
-        "subject": "Strataform Password Reset Request",
-        "html": html
-    }
-    
-    url = "https://api.resend.com/emails"
-    headers = {
-        "Authorization": f"Bearer {resend_api_key}",
-        "Content-Type": "application/json",
-        "User-Agent": "Strataform/1.0"
-    }
-    
-    try:
-        req = urllib.request.Request(
-            url, 
-            data=json.dumps(data).encode("utf-8"), 
-            headers=headers, 
-            method="POST"
-        )
-        with urllib.request.urlopen(req) as response:
-            res_body = response.read().decode("utf-8")
-            print(f"Resend email sent successfully: {res_body}")
+    has_gmail_creds = (
+        email_user
+        and email_app_password
+        and "your_gmail_address" not in email_user
+        and "your_16_digit" not in email_app_password
+    )
+
+    if has_gmail_creds:
+        msg = MIMEMultipart("alternative")
+        msg["Subject"] = "Strataform Password Reset Request"
+        msg["From"] = f"Strataform Care Team <{email_user}>"
+        msg["To"] = to_email
+        msg.attach(MIMEText(text, "plain"))
+        msg.attach(MIMEText(html, "html"))
+
+        try:
+            with smtplib.SMTP("smtp.gmail.com", 587, timeout=10.0) as server:
+                server.starttls()
+                server.login(email_user, email_app_password)
+                server.sendmail(email_user, to_email, msg.as_string())
+            print(f"Reset email successfully sent to {to_email}")
             return True
-    except urllib.error.HTTPError as e:
-        print(f"Failed to send email via Resend (HTTP Error {e.code}): {e.read().decode('utf-8')}")
-        return False
-    except Exception as e:
-        print("Failed to send email via Resend:", e)
-        return False
+        except Exception as e:
+            print(f"Failed to send email via Gmail SMTP ({type(e).__name__}).")
+
+    if resend_api_key:
+        sender_email = "onboarding@resend.dev"
+        data = {
+            "from": f"Strataform Care Team <{sender_email}>",
+            "to": [to_email],
+            "subject": "Strataform Password Reset Request",
+            "html": html
+        }
+
+        url = "https://api.resend.com/emails"
+        headers = {
+            "Authorization": f"Bearer {resend_api_key}",
+            "Content-Type": "application/json",
+            "User-Agent": "Strataform/1.0"
+        }
+
+        try:
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(data).encode("utf-8"),
+                headers=headers,
+                method="POST"
+            )
+            with urllib.request.urlopen(req, timeout=10.0) as response:
+                response.read()
+                print(f"Reset email successfully sent via Resend to {to_email}")
+                return True
+        except urllib.error.HTTPError as e:
+            print(f"Failed to send email via Resend (HTTP Error {e.code}).")
+            return False
+        except Exception as e:
+            print(f"Failed to send email via Resend ({type(e).__name__}).")
+            return False
+
+    print("Failed to send email: Email credentials are not configured.")
+    return False
 
 def generate_and_save_reset_token(email):
     import secrets

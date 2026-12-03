@@ -30,3 +30,11 @@ Thumbs.db
 *.njsproj
 *.sln
 *.swp
+
+# Environment variables (never commit private secrets)
+.env
+backend/.env
+*.env
+.env.*
+!.env.example
+!backend/.env.example
